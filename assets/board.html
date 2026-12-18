@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>今日选题 · 知乎选题雷达</title>
+<title>今日选题 · 桔手提问 · OrangeQ</title>
 <style>
 :root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#15213b;--body:#3b4962;--muted:#687791;--line:#e5e9f2;--soft:#f6f8fc;--blue:#315de9;--tint:#edf3ff;--edge:#6686f8;--pos:#008362;--mint:#e0f7ee;--plum:#8653cc;--shade:0 3px 12px #23365d06,0 1px 2px #31447705;--bar:72px;--pad:clamp(24px,2.4vw,40px)}
 :root.dark{color-scheme:dark;--bg:#10141e;--paper:#1a2130;--ink:#f3f5fd;--body:#c9d2e6;--muted:#9caecb;--line:#303a51;--soft:#20293b;--blue:#90afff;--tint:#233257;--edge:#7395fe;--pos:#6ae3b9;--mint:#15453d;--plum:#c7a6f7;--shade:0 2px 10px #050d2226}
@@ -270,16 +270,25 @@ body:has(#writer[open]) .work .page textarea{padding-left:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJPcmFuZ2VRIj4KIDxkZWZzPgogIDxsaW5lYXJHcmFkaWVudCBpZD0iY2l0cnVzIiB4MT0iLjE1IiB5MT0iMCIgeDI9Ii44MiIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmIzMjgiLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iI2ZmODIxNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y3NTIxMCIvPjwvbGluZWFyR3JhZGllbnQ+CiA8L2RlZnM+CiA8cGF0aCBmaWxsPSIjMjBhZTcwIiBkPSJNNDggMTlDNTAgNiA2MiAxIDc5IDNDNzYgMTYgNjQgMjIgNDggMTlaIi8+CiA8cGF0aCBmaWxsPSJ1cmwoI2NpdHJ1cykiIGQ9Ik00NSAyMUMyMyAxOCA2IDM0IDYgNTZDNiA3OCAyMyA5NSA0NiA5NUM1NSA5NSA2MyA5MiA2OSA4OEw4MiA5NkM4OSAxMDAgOTYgOTEgOTAgODRMODEgNzNDODQgNjggODYgNjIgODYgNTZDODYgMzQgNjkgMTggNDkgMjFaIi8+CiA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTMzIDQ3QzM1IDM1IDU3IDM0IDU4IDQ3QzU5IDU3IDQ2IDU1IDQ2IDY0Ii8+CiA8Y2lyY2xlIGN4PSI0NiIgY3k9Ijc3IiByPSI1LjEiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg==">
+<style>
+svg.logo{box-shadow:none;border-radius:0;flex:none}
+.cnName{font-size:.78em;font-weight:550;letter-spacing:0;margin-left:2px}
+@media(max-width:1250px){.cnName{display:none}}
+</style>
 </head>
 <body>
 <header><div class="wrap between">
  <div class="flex"><div class="brand flex">
- <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
- <defs><linearGradient id="blue" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#63a2ff"/><stop offset="1" stop-color="#2744df"/></linearGradient></defs>
- <rect width="40" height="40" rx="12" fill="url(#blue)"/>
- <g fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"><path d="M31 17a11.5 11.5 0 1 1-8-8M25.8 19a6 6 0 1 1-5-5" opacity=".95"/><path d="m20 20 10-10"/></g>
- <circle cx="20" cy="20" r="2.4" fill="white"/><circle cx="30" cy="10" r="2.4" fill="#a2fff7"/>
- </svg>知乎选题雷达</div>
+ <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="OrangeQ">
+ <defs>
+  <linearGradient id="orangeFruit" x1=".15" y1="0" x2=".82" y2="1"><stop stop-color="#ffb328"/><stop offset=".52" stop-color="#ff8214"/><stop offset="1" stop-color="#f75210"/></linearGradient>
+ </defs>
+ <path fill="#20ae70" d="M48 19C50 6 62 1 79 3C76 16 64 22 48 19Z"/>
+ <path fill="url(#orangeFruit)" d="M45 21C23 18 6 34 6 56C6 78 23 95 46 95C55 95 63 92 69 88L82 96C89 100 96 91 90 84L81 73C84 68 86 62 86 56C86 34 69 18 49 21Z"/>
+ <path fill="none" stroke="white" stroke-width="9" stroke-linecap="round" d="M33 47C35 35 57 34 58 47C59 57 46 55 46 64"/>
+ <circle cx="46" cy="77" r="5.1" fill="white"/>
+</svg><span>OrangeQ<span class="cnName"> 桔手提问</span></span></div>
  <span class="divider"></span><span id="stamp" class="muted"></span>
  </div>
  <div class="tools flex">

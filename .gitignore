@@ -11,6 +11,7 @@
 !/scripts/*.py
 !/assets/
 !/assets/board.html
+!/assets/orangeq.svg
 !/docs/
 !/docs/dashboard*.png
 !/tests/

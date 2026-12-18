@@ -1,4 +1,6 @@
-# 知乎选题雷达 · Zhihu Topic Radar
+<p align="center"><img src="assets/orangeq.svg" width="104" alt="OrangeQ"></p>
+<h1 align="center">桔手提问 · OrangeQ</h1>
+<p align="center">从你的工作和笔记里，找出值得回答的知乎问题。</p>
 
 **你这周反复改了三次的东西，知乎上有没有人正好在问？**
 
@@ -50,11 +52,11 @@ python3 scripts/demo.py
 
 缺少 Python 的 macOS 用户可以用 Homebrew 安装，执行 `brew install python`。用 `python3 --version` 确认版本。
 
-**方法一 · 让 Codex 安装。** 复制当前仓库的 GitHub 地址，粘贴给 Codex。
+**方法一 · 让 Codex 安装。** 将 [OrangeQ 仓库](https://github.com/orange90/OrangeQ) 地址和下面这段话发给 Codex。
 
-> 请将这个 GitHub 仓库根目录的 Skill 安装为 zhihu-topic-radar。先检查依赖，只补装我同意启用的来源。安装完先打开离线演示，不读取我的私人资料。
+> 请将 https://github.com/orange90/OrangeQ 根目录的 Skill 安装为 zhihu-topic-radar。先检查依赖，只补装我同意启用的来源。安装完先打开离线演示，不读取我的私人资料。
 
-**方法二 · 手动安装。** 从本页 **Releases** 下载 `zhihu-topic-radar.zip`，将解压出的 `zhihu-topic-radar` 文件夹放入 Codex 的 skills 目录。也可以用 **Code → Download ZIP**，把解压出的根目录改名为 `zhihu-topic-radar`。确认目录内直接包含 `SKILL.md`，在新对话中调用。
+**方法二 · 手动安装。** [下载最新代码](https://github.com/orange90/OrangeQ/archive/refs/heads/main.zip)，解压后把根目录改名为 `zhihu-topic-radar`，放入 Codex 的 skills 目录。原有安装可以继续使用相同的调用名。确认目录内直接包含 `SKILL.md`，在新对话中调用。
 
 ```text
 用 $zhihu-topic-radar 检查依赖。只看我指定项目最近五天的工作记录，

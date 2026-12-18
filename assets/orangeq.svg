@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="OrangeQ">
+ <defs>
+  <linearGradient id="citrus" x1=".15" y1="0" x2=".82" y2="1"><stop stop-color="#ffb328"/><stop offset=".52" stop-color="#ff8214"/><stop offset="1" stop-color="#f75210"/></linearGradient>
+ </defs>
+ <path fill="#20ae70" d="M48 19C50 6 62 1 79 3C76 16 64 22 48 19Z"/>
+ <path fill="url(#citrus)" d="M45 21C23 18 6 34 6 56C6 78 23 95 46 95C55 95 63 92 69 88L82 96C89 100 96 91 90 84L81 73C84 68 86 62 86 56C86 34 69 18 49 21Z"/>
+ <path fill="none" stroke="white" stroke-width="9" stroke-linecap="round" d="M33 47C35 35 57 34 58 47C59 57 46 55 46 64"/>
+ <circle cx="46" cy="77" r="5.1" fill="white"/>
+</svg>
