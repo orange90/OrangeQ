@@ -259,7 +259,8 @@ def record(a):
         q, values = pair.split("=")
         n, *extra = values.split(",")
         assert q.isdigit() and n.isdigit()
-        stamp = dt.datetime.fromisoformat(a.at).replace(tzinfo=tz) if a.at else now
+        stamp = dt.datetime.fromisoformat(a.at) if a.at else now
+        stamp = stamp.astimezone(tz) if stamp.tzinfo else stamp.replace(tzinfo=tz)
         assert stamp <= now
         log.setdefault(q, {})[stamp.isoformat(timespec="minutes")] = [int(n)] + [
             int(i) for i in extra
