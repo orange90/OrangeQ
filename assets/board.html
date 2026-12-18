@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>今日选题 · 知乎选题雷达</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#202d36;background:#f3f4f0;font:15px/1.65 system-ui,-apple-system,sans-serif}main{width:min(1250px,94%);margin:0 auto;padding:26px 0}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h2{font-size:clamp(22px,2vw,29px);line-height:1.4;margin:10px 0}h3{font-size:16px;margin:18px 0 6px}small,.dim{font-size:13px;color:#596c73}header b,em{color:#087262;font-style:normal;font-weight:650}nav{margin:20px 0 16px;justify-content:flex-start}button,select,input{font:inherit;font-size:14px;border:1px solid #d3dcd9;border-radius:9px;background:white;color:inherit;padding:8px 13px;max-width:100%;cursor:pointer}select{max-width:min(100%,250px)}input{width:160px;cursor:text}button:hover,button.on,button.primary{background:#114c48;color:#fff}button.primary:hover{background:#07695f}a{color:#006b61;text-underline-offset:3px}section{display:grid;grid-template-columns:minmax(300px,33%) minmax(0,1fr);gap:18px;align-items:start}aside{display:grid;gap:9px;min-width:0}aside button{text-align:left;width:100%;padding:15px 17px;border:1px solid #dde2de;border-radius:14px}aside b{display:block;line-height:1.45;font-size:16px;margin:7px 0}aside button:is(:hover,.on) :is(em,small){color:#d3eee5}article{min-width:0;background:white;border-radius:18px;border:1px solid #dce3df;padding:clamp(16px,2.3vw,32px);overflow-wrap:anywhere}article h2 a{color:inherit;text-decoration:none}article h2 a:hover{color:#087262}article p{margin:5px 0 9px}summary{cursor:pointer;font-weight:600}details{padding:10px 0;border-bottom:1px solid #e7ebe9}textarea{width:100%;font:16px/1.85 system-ui;color:inherit;border:1px solid #d5ded8;background:#f9faf7;border-radius:10px;padding:14px;resize:vertical;margin:8px 0}blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid #efb460;background:#fffbf2}footer{padding:18px 0}.stats{background:#eaf4f0;padding:10px 14px;border-radius:10px;margin:15px 0;font-size:14px}.stats span{display:inline-block;margin-right:18px}#topics{display:flex;flex-wrap:wrap;gap:6px}#stamp{font-variant-numeric:tabular-nums}.tag{color:#8b5312;background:#fff1d9;border-radius:6px;padding:3px 8px;font-size:13px}#save{margin-left:auto}#edit{margin-top:14px}#source{display:block;margin:8px 0}#pin{white-space:nowrap}#tools{justify-content:flex-start}#intro{margin-top:6px}
+@media(max-width:760px){section{display:block}aside{display:flex;overflow:auto;padding-bottom:10px;scroll-snap-type:x proximity}aside button{flex:0 0 80%;scroll-snap-align:start}main{padding:14px 0}nav{margin:12px 0}nav input,nav select{max-width:100%;flex:1;min-width:125px}#save{margin:0}h1{font-size:24px}}
+</style>
+<main><header><h1>知乎选题雷达 <small id="stamp"></small></h1><b id="meta"></b></header>
+<p class="dim" id="intro"></p>
+<div id="sources" class="row" style="justify-content:flex-start;margin-top:10px"></div><nav><div id="topics"></div><input aria-label="搜索" id="find" placeholder="搜索题目、观点"><select id="past" aria-label="关联旧回答"><option value="">全部旧回答</option></select><select id="origin" aria-label="按素材来源筛选"><option value="">全部材料来源</option></select><select id="order" aria-label="排序"><option value="0">推荐顺序</option><option value="24">24h 净增</option><option value="72">72h 净增</option><option value="6">6h 净增</option></select><button id="save">导出待写清单</button></nav>
+<section><aside id="list"></aside><article id="detail"></article></section>
+<footer class="dim">仅供本机使用。来源命中为各自本轮保留数（最多 12 条），筛选仅展示实际引用该来源的题目。旧观点来自已取回的回答摘要，查重按近期标题。回答净增依赖问题页快照，窗口允许偏差 1 小时，缺数据时不排名。搜索样本不能代表所有回答。编辑保存在本浏览器中，重要内容请导出。</footer></main>
+<script type="application/json" id="data">DATA_HERE</script>
+<script>
+const $=id=>document.getElementById(id),d=JSON.parse($('data').textContent),cards=d.cards
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const link=(url,txt)=>d.demo?esc(txt):/^(https:\/\/[^\s/]+\/|file:\/\/\/)/.test(url)?'<a rel="noreferrer" target="_blank" href="'+esc(url)+'">'+esc(txt)+' ↗</a>':esc(txt)
+const question=c=>d.demo?'#demo-'+c.id:'https://www.zhihu.com/question/'+c.id
+const fmt=n=>n==null?'待观察':n>0?'+'+n:String(n)
+const stamp=t=>t.slice(5,16).replace('T',' ')
+function delta(c,h,i=0){
+ const end=c.log.at(-1); if(!end||end[1][i]==null)return null
+ const dist=v=>Math.abs((Date.parse(end[0])-Date.parse(v[0]))/36e5-h)
+ if(c.id&&Date.parse(d.time)-Date.parse(end[0])>36e5)return null
+ const start=c.log.filter(v=>dist(v)<=1&&v[1][i]!=null).sort((a,b)=>dist(a)-dist(b))[0]
+ return start?end[1][i]-start[1][i]:null
+}
+let group='全部',current=cards[0],filtered=[],cache={}
+const key=c=>(d.demo?'demo-':'')+'topic-radar-v1-'+c.id
+function state(c){if(d.demo)return cache[c.id]??={};if(!cache[c.id]){try{cache[c.id]=JSON.parse(localStorage.getItem(key(c))||'{}')}catch{cache[c.id]={}}}return cache[c.id]}
+function store(c){if(d.demo)return;try{localStorage.setItem(key(c),JSON.stringify(state(c)))}catch{$('intro').textContent='浏览器限制了本地存储，关闭前请导出。'}}
+const draft=c=>state(c).text??c.outline
+$('stamp').textContent=d.demo?'演示模式 · 虚构数据 · 刷新后重置':d.time.slice(0,16).replace('T',' ')+' · 北京时间'
+$('meta').textContent=d.pool+' 道候选　/　精选 '+cards.length+' 道'
+$('intro').textContent=(d.demo?'示例场景包含 ':'本次索引了 ')+d.files+' 份本地文件、'+d.chats+' 条 Codex 用户消息，参照 '+d.answers+' 条旧回答摘要、'+d.hot+' 道热榜题及站内检索。'
+const labels={feishu:'飞书',notion:'Notion',flomo:'flomo',obsidian:'Obsidian',codex:'Codex',workbuddy:'WorkBuddy'}
+for(const [name,status] of Object.entries(d.sources||{})){
+ const el=document.createElement('small');el.style.cssText='border-radius:7px;padding:3px 8px;background:'+(status.startsWith('命中')?'#e0ece6':'#f9ead2');el.textContent=(labels[name]||name)+' · '+status;$('sources').append(el)
+}
+for(const k of new Set(cards.flatMap(c=>c.evidence.map(x=>x.kind))))$('origin').add(new Option(labels[k]||k,k))
+for(const [id,title] of new Map(cards.flatMap(c=>c.old.map(x=>[x.id,x.title]))))$('past').add(new Option(title,id))
+function menu(){
+ $('topics').replaceChildren()
+ for(const g of ['全部',...new Set(cards.map(c=>c.group)),'待写']){
+ let b=document.createElement('button');b.textContent=g+(g==='待写'?' '+cards.filter(c=>state(c).pin).length:'');b.className=g===group?'on':'';b.onclick=()=>{group=g;refresh()};$('topics').append(b)}
+}
+function refresh(sort=false){
+ menu();$('save').textContent=cards.some(c=>state(c).pin)?'导出待写清单':'导出当前结果';let h=+$('order').value
+ filtered=cards.filter(c=>(group==='全部'||group===c.group||group==='待写'&&state(c).pin)&&(!$('past').value||c.old.some(x=>x.id===$('past').value))&&(!$('origin').value||c.evidence.some(x=>x.kind===$('origin').value))&&[c.title,c.angle,c.gap,draft(c),...c.evidence.map(x=>x.name+x.note),...c.old.map(x=>x.point+x.title)].join('').toLowerCase().includes($('find').value.toLowerCase()))
+ if(h)filtered.sort((a,b)=>(delta(b,h)??-Infinity)-(delta(a,h)??-Infinity))
+ if(!filtered.includes(current)||sort===true)current=filtered[0]
+ draw()
+}
+function draw(){
+ $('list').replaceChildren()
+ for(const c of filtered){
+ const b=document.createElement('button'),last=c.log.at(-1)
+ b.className=c===current?'on':''
+ b.innerHTML='<div class="row"><em>'+esc(c.group)+'　'+esc(c.label)+'</em><small>'+(state(c).pin?'★ ':'')+esc(d.demo||c.via[0].startsWith('热榜')?c.via[0]:'站内搜索')+'</small></div><b>'+esc(c.angle)+'</b><small>'+(last?last[1][0]+' 个回答':'未采样')+'　·　'+(+$('order').value||24)+'h '+fmt(delta(c,+$('order').value||24))+'</small>'
+ b.onclick=()=>{current=c;draw();$('list').querySelector('.on').scrollIntoView({block:'nearest',inline:'nearest'})};$('list').append(b)}
+ let c=current
+ if(!c){$('detail').innerHTML='暂无符合条件的题目。 <button id="reset">显示全部</button>';$('reset').onclick=()=>{group='全部';$('origin').value=$('past').value=$('find').value='';refresh()};return}
+ let last=c.log.at(-1)
+ $('detail').innerHTML='<div class="row"><em>'+esc(c.angle)+'</em><button id="pin">'+(state(c).pin?'★ 已加入待写':'☆ 加入待写')+'</button></div><h2>'+link(question(c),c.title)+'</h2><small>'+esc(c.via.join('　/　'))+'</small>'+
+ '<div class="stats">'+(last?last[1].map((v,i)=>'<span><b>'+v.toLocaleString()+'</b> '+['回答','关注','浏览'][i]+'</span>').join('')+'<small>'+stamp(last[0])+'</small><br>':'')+[6,24,72].map(h=>'<span>'+h+'h 净增 '+fmt(delta(c,h))+'</span>').join('')+(last&&last[1].length>1?'<br><small>24h 关注净增 '+fmt(delta(c,24,1))+'　浏览净增 '+fmt(delta(c,24,2))+'</small>':'')+(c.samples.length?'<br><small>抽看的 '+c.samples.length+' 条回答中，近 24 小时发布 '+c.samples.filter(v=>v.created&&Date.parse(d.time)-v.created*1000>=0&&Date.parse(d.time)-v.created*1000<86400000).length+' 条 · 仅为样本</small>':'')+'</div>'+
+ '<p><strong>为什么选这题　</strong>'+esc(c.why)+'</p><p><strong>可以补什么　</strong>'+esc(c.gap)+'</p>'+
+ '<details open><summary>我以前怎么说　·　'+c.old.length+'</summary>'+c.old.map(x=>'<blockquote>'+esc(x.point)+'<br><small>「'+esc(x.quote)+'」 '+link(x.url,'原回答')+'</small></blockquote>').join('')+'</details>'+
+ '<details open><summary>手头的材料　·　'+c.evidence.length+'</summary>'+c.evidence.map(x=>'<p><span class="tag">'+esc(labels[x.kind]||x.kind)+'</span> '+(x.url?link(x.url,x.name):x.time?'Codex · '+esc(x.time.slice(0,10)):esc(x.name))+'　'+esc(x.note)+'</p>').join('')+'</details>'+
+ '<div class="row" id="edit"><strong>写作提纲　<small id="size"></small></strong><button id="restore">还原本轮提纲</button><button id="copy">复制提纲</button></div><textarea id="text" aria-label="扩写提纲"></textarea>'+
+ '<details><summary>同题回答样本与观察记录</summary>'+c.samples.map((s,i)=>'<p>'+link(s.url,'样本 '+(i+1))+'　'+esc(s.text.slice(0,68))+'…</p>').join('')+c.log.map(([t,v])=>'<p>'+stamp(t)+'　'+v[0]+' 个回答</p>').join('')+'</details>'
+ if(d.demo)$('detail').querySelectorAll('details')[1].open=false;let edit=$('text');edit.value=draft(c)
+ function size(){edit.style.height='auto';edit.style.height=edit.scrollHeight+6+'px';$('size').textContent=Array.from(edit.value.trim()).length+' 字 · 可直接改写'}
+ size();edit.oninput=()=>{state(c).text=edit.value;store(c);size();$('copy').textContent='复制提纲'}
+ $('restore').onclick=()=>{if(edit.value===c.outline||confirm('用本轮提纲替换当前编辑内容？')){delete state(c).text;store(c);edit.value=c.outline;size()}}
+ $('pin').onclick=()=>{state(c).pin=!state(c).pin;store(c);refresh()}
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(edit.value);$('copy').textContent='已复制'}catch{edit.select();$('copy').textContent=document.execCommand('copy')?'已复制':'请手动复制'}}
+}
+$('save').onclick=()=>{let chosen=cards.filter(c=>state(c).pin);if(!chosen.length)chosen=filtered
+ if(!chosen.length)return
+ let body=chosen.map(c=>'## ['+c.title+']('+question(c)+')\n\n'+c.angle+'\n\n'+draft(c)+'\n\n'+c.old.map(x=>'['+x.title+']('+x.url+')').join('\n')).join('\n\n')
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/markdown'}));a.download=d.time.slice(0,10)+'-待写.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('find').oninput=$('origin').onchange=$('past').onchange=refresh;$('order').onchange=()=>refresh(true)
+refresh()
+</script></html>

@@ -1,0 +1,17 @@
+*
+!/.gitignore
+!/SKILL.md
+!/README.md
+!/SETUP.md
+!/SECURITY.md
+!/LICENSE
+!/agents/
+!/agents/openai.yaml
+!/scripts/
+!/scripts/*.py
+!/assets/
+!/assets/board.html
+!/docs/
+!/docs/dashboard*.png
+!/tests/
+!/tests/test_demo.py

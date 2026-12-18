@@ -1,0 +1,4 @@
+interface:
+  display_name: "知乎选题雷达"
+  short_description: "从工作项目、对话和旧回答中推荐知乎新题，生成可编辑的每日看板"
+  default_prompt: "用 $zhihu-topic-radar 根据我的工作记录和旧回答推荐今天的选题，打开看板。"
