@@ -1,6 +1,6 @@
 # 知乎选题雷达 · 首次使用
 
-解压后将整个 zhihu-topic-radar 文件夹放到 Codex 的 skills 目录，下一轮说「用 $zhihu-topic-radar 检查依赖，按需补装，帮我找今天可以答的问题」。复制文件不会执行程序。可用 Python 3.10+，无第三方 pip 依赖。以下路径相对于 Skill 目录，示例适合 macOS。
+解压后将整个 orangeq 文件夹放到 Codex 的 skills 目录，下一轮说「用 $orangeq 检查依赖，按需补装，帮我找今天可以答的问题」。复制文件不会执行程序。可用 Python 3.10+，无第三方 pip 依赖。以下路径相对于 Skill 目录，示例适合 macOS。
 
 ## 依赖
 
@@ -25,3 +25,9 @@ python3 scripts/notes.py "读书笔记" "知识管理" --source obsidian --sourc
 ```
 
 notes.json 保存本机检索命中和状态，敏感内容仍需人工复核。对每道题，除原证据外可在 evidence 增加 {"note_index":0,"match":"对应 name","source":"对应 kind","note":"为何相关"}。不要把参考文章的观点当作作者本人的观点。复搜后重新映射引用。读取失败或未连接就跳过该来源，保留其他结果。看板只嵌入选用的标题、链接、人工注释和各来源状态，仅供本机使用。
+
+## 可选数据与浏览器
+
+- 飞书知识库用 `--source feishu_wiki --wiki-space "空间名"`，需有知识空间列表和文档搜索权限。
+- 完成 fetch 后，运行 `python3 scripts/radar.py recommend` 追加知乎推荐。完成笔记检索后，用 `python3 scripts/knowledge.py "公开关键词"` 追加个人知识库文档。用 `python3 scripts/radar.py observe 题号` 复查候选问题总数。需要知乎开放平台相应权限和免费额度。使用已配置的 ZHIHU_ACCESS_SECRET，或经同意在 macOS 加 --use-cli-keychain。
+- 在 Codex 内完成选题时默认打开固定看板。独立脚本遇到 HOST_OPEN_REQUIRED 会交由宿主打开，终端用户可直接打开打印出的文件。在线查看知乎问题页另需 Computer Use 授权。

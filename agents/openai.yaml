@@ -2,5 +2,8 @@ interface:
   display_name: "桔手提问 · OrangeQ"
   icon_small: "./assets/orangeq.svg"
   brand_color: "#F87515"
-  short_description: "从工作项目、对话和旧回答中推荐知乎新题，生成可编辑的每日看板"
-  default_prompt: "用 $zhihu-topic-radar 根据我的工作记录和旧回答推荐今天的选题，打开看板。"
+  short_description: "从评论追问、工作材料和旧回答中筛选知乎新题，证据不足时允许零推荐"
+  default_prompt: "用 $orangeq 先看我近期知乎作品下的评论，再对照工作记录和旧回答找新题。没有合适的就说没有，打开看板。"
+
+policy:
+  allow_implicit_invocation: true

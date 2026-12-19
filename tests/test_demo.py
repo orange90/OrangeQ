@@ -102,7 +102,7 @@ class Offline(unittest.TestCase):
                 "questions": {card["id"]: card},
                 "mine": [
                     {
-                        "Url": "/" + old["id"],
+                        "Url": "https://www.zhihu.com/answer/" + old["id"],
                         "Title": old["title"],
                         "Summary": old["quote"],
                     }
@@ -121,7 +121,7 @@ class Offline(unittest.TestCase):
             day.mkdir()
             for key, value in files.items():
                 (day / (key + ".json")).write_text(json.dumps(value), encoding="utf-8")
-        self.cli("radar.py", "render")
+        self.cli("radar.py", "render", "--no-open")
         html = (self.root / "今日选题.html").read_text(encoding="utf-8")
         self.assertNotIn("</script><script>example()", html)
         self.assertEqual(board_data(html)["cards"][0]["evidence"][0]["name"], raw)

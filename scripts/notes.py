@@ -19,7 +19,7 @@ roots = {
     "codex": Path(os.getenv("RADAR_WORKSPACE", home / "Documents/Codex")),
     "workbuddy": Path(os.getenv("WORKBUDDY_DIR", home / "WorkBuddy")),
 }
-sources = [*roots, "feishu", "flomo", "notion"]
+sources = [*roots, "feishu", "feishu_wiki", "flomo", "notion"]
 
 
 class NoRedirect(web.HTTPRedirectHandler):
@@ -49,7 +49,7 @@ def request(url, token, obj, extra=None):
         return json.loads(resp.read(4000000)), session
 
 
-def flomo(q, token):
+def memo_search(terms, token):
     headers = {}
 
     def call(i, m, p):
@@ -81,30 +81,37 @@ def flomo(q, token):
     field = next(
         k for k in ["keyword", "query", "keywords", "search", "q"] if k in schema
     )
-    args = {field: [q] if schema[field].get("type") == "array" else q}
-    if "limit" in schema:
-        args["limit"] = 5
-    r = call(3, "tools/call", dict(name="memo_search", arguments=args))
+    for i, q in enumerate(terms):
+        args = {field: [q] if schema[field].get("type") == "array" else q}
+        if "limit" in schema:
+            args["limit"] = 6
+        r = call(3 + i, "tools/call", dict(name="memo_search", arguments=args))
+        results = r.get("structuredContent")
+        if not results:
+            results = json.loads(r["content"][0]["text"])
+        if not isinstance(results.get("memos"), list):
+            raise ValueError("flomo schema")
+        rows = []
+        for memo in results["memos"]:
+            text = tidy(memo.get("content", ""))
+            if not text:
+                continue
+            title = (text[:46] + "…") if len(text) > 46 else text
+            rows.append((title, text, memo.get("url", ""), str(memo.get("id", ""))))
+        yield rows
 
-    def walk(x):
-        if isinstance(x, list):
-            for y in x:
-                yield from walk(y)
-        elif isinstance(x, dict):
-            body = x.get("content") or x.get("text")
-            if isinstance(body, str):
-                if body.strip().startswith(("[", "{")):
-                    try:
-                        yield from walk(json.loads(body))
-                        return
-                    except ValueError:
-                        pass
-                yield "flomo · " + q, body, x.get("url", "")
-            else:
-                for y in x.values():
-                    yield from walk(y)
 
-    yield from walk(r.get("structuredContent") or r.get("content", []))
+def round_robin(groups):
+    from itertools import zip_longest
+
+    for row in zip_longest(*groups):
+        for result in row:
+            if result is not None:
+                yield result
+
+
+def flomo(q, token):
+    yield from round_robin(memo_search([q], token))
 
 
 def notion(q, token):
@@ -124,27 +131,49 @@ def notion(q, token):
         yield title, "仅标题匹配", v.get("url", "")
 
 
-def feishu(q):
+def lark(*args):
     cli = shutil.which("lark-cli") or str(home / ".local/bin/lark-cli")
     p = subprocess.run(
-        [
-            cli,
-            "drive",
-            "+search",
-            "--as",
-            "user",
-            "--query",
-            q,
-            "--page-size",
-            "6",
-            "--format",
-            "json",
-        ],
+        [cli, *args, "--as", "user", "--format", "json"],
         capture_output=True,
         timeout=45,
         check=True,
     )
-    for v in json.loads(p.stdout)["data"]["results"]:
+    return json.loads(p.stdout)["data"]
+
+
+def wiki(terms, space):
+    if not space:
+        raise ValueError("MissingWikiSpace")
+    page = ""
+    while True:
+        data = lark(
+            "wiki",
+            "+space-list",
+            "--page-size",
+            "50",
+            *(["--page-token", page] if page else []),
+        )
+        sid = next((v["space_id"] for v in data["spaces"] if v["name"] == space), None)
+        if sid:
+            break
+        page = data.get("page_token")
+        if not data.get("has_more") or not page:
+            raise ValueError("UnknownWikiSpace")
+    yield from round_robin(feishu(t, sid) for t in terms)
+
+
+def feishu(q, space_id=None):
+    data = lark(
+        "drive",
+        "+search",
+        "--query",
+        q,
+        "--page-size",
+        "6",
+        *(["--space-ids", space_id] if space_id else []),
+    )
+    for v in data["results"]:
         yield (
             v["title_highlighted"],
             v.get("summary_highlighted") or "",
@@ -153,7 +182,7 @@ def feishu(q):
 
 
 skip = re.compile(
-    r"(?i)^(?:[.]|node_modules$|target$|venv$|build$|dist$|__pycache__|Codex.*记忆|知乎选题雷达|zhihu-topic-radar|credentials|secrets?|password|密钥|密码|隐私|备份|cache$|logs?$|vendor$|Library$|auth$|AGENTS[.]md|SKILL[.]md)"
+    r"(?i)^(?:[.]|node_modules$|target$|venv$|build$|dist$|__pycache__|Codex永久记忆|知乎选题雷达|zhihu-topic-radar|orangeq$|credentials|secrets?|password|密钥|密码|隐私|备份|cache$|logs?$|vendor$|Library$|auth$|AGENTS[.]md|SKILL[.]md)"
 )
 
 
@@ -231,20 +260,48 @@ def main():
     parser.add_argument("--source", action="append", choices=sources)
     parser.add_argument("--dir", action="append", default=[])
     parser.add_argument("--import-json", type=Path)
+    parser.add_argument(
+        "--wiki-space",
+        help="知识库确切名称，默认使用本机 radar-sources.json 中的 wiki_space",
+    )
+    parser.add_argument(
+        "--extend", action="store_true", help="追加新材料，保留本日已有引用序号"
+    )
     a = parser.parse_args()
     base = Path(
-        os.getenv("RADAR_HOME", roots["codex"].expanduser() / "知乎选题雷达")
+        os.getenv(
+            "RADAR_HOME",
+            Path(os.getenv("RADAR_WORKSPACE", Path.home() / "Documents/Codex"))
+            / "知乎选题雷达",
+        )
     ).expanduser()
     day = base / str(dt.datetime.now(ZoneInfo("Asia/Shanghai")).date())
     day.mkdir(parents=True, exist_ok=True)
-    items = []
-    states = {}
-    seen = set()
+    config = base / "radar-sources.json"
+    space = a.wiki_space or (
+        json.loads(config.read_text()).get("wiki_space") if config.exists() else None
+    )
+    dest = day / "notes.json"
+    prior = json.loads(dest.read_text()) if dest.exists() and a.extend else {}
+    items = prior.get("items", [])
+    states = prior.get("status", {})
+
+    def ident(k, title, url, body, memo):
+        if k == "flomo":
+            return ("flomo", memo or (title, tidy(body)))
+        return ("url", url) if url else (k, title, tidy(body))
+
+    seen = {
+        ident(
+            v["kind"], v["name"], v.get("url", ""), v.get("note", ""), v.get("memo_id")
+        ): v
+        for v in items
+    }
 
     def collect(k, it):
-        start = len(items)
+        found = set()
         try:
-            for title, text, url in it:
+            for title, text, url, *props in it:
                 title = tidy(title)
                 url = url or ""
                 if not title:
@@ -257,25 +314,53 @@ def main():
                     url = ""
                 if url.startswith("https:"):
                     url = url.split("?")[0].split("#")[0]
-                name = (k, title, url or tidy(text))
-                if name in seen:
+                if k == "flomo" and u.hostname not in [
+                    "flomoapp.com",
+                    "v.flomoapp.com",
+                    "www.flomoapp.com",
+                ]:
+                    url = ""
+                memo = props[0] if props else ""
+                if (
+                    k == "flomo"
+                    and memo
+                    and url
+                    and u.hostname == "v.flomoapp.com"
+                    and u.path == "/mine/"
+                    and re.fullmatch(r"[A-Za-z0-9_-]{5,50}", memo)
+                ):
+                    url = "https://v.flomoapp.com/mine/?memo_id=" + memo
+                key = ident(k, title, url, text, memo)
+                if key in found:
                     continue
-                seen.add(name)
-                items.append(dict(kind=k, name=title, note=tidy(text), url=url))
-                if len(items) - start >= 12:
+                found.add(key)
+                if key not in seen:
+                    v = dict(kind=k, name=title, note=tidy(text), url=url)
+                    if memo:
+                        v["memo_id"] = memo
+                    items.append(v)
+                    seen[key] = v
+                if k == "feishu_wiki":
+                    seen[key]["wiki_space"] = space
+                if len(found) >= 12:
                     break
-            states[k] = "命中 " + str(len(items) - start)
+            states[k] = "命中 " + str(len(found))
         except Exception as e:
             states[k] = "读取未完成 · " + type(e).__name__ + str(getattr(e, "code", ""))
 
-    for k in a.source or ([] if a.dir or a.import_json else list(roots)):
+    chosen = a.source or list(roots)
+    # Prefer verified wiki provenance when the same link is returned by global search.
+    if "feishu_wiki" in chosen and "feishu" in chosen:
+        chosen.remove("feishu_wiki")
+        chosen.insert(chosen.index("feishu"), "feishu_wiki")
+    for k in chosen:
         if k in roots:
             collect(k, local(roots[k], [s.lower() for s in a.terms]))
             continue
         token = os.getenv(
             {"notion": "NOTION_TOKEN", "flomo": "FLOMO_MCP_TOKEN"}.get(k, "LARK_UNUSED")
         )
-        if k != "feishu" and not token:
+        if k not in ("feishu", "feishu_wiki") and not token:
             states[k] = "待连接"
             continue
         if any(
@@ -283,6 +368,26 @@ def main():
             for t in a.terms
         ):
             states[k] = "需使用公开短词"
+            continue
+        if k == "feishu_wiki":
+            if not space:
+                states[k] = "待指定知识库"
+                continue
+            collect(k, wiki(a.terms, space))
+            continue
+        if k == "flomo":
+
+            def memos():
+                yield from round_robin(memo_search(a.terms, token))
+
+            collect(k, memos())
+            continue
+        if k == "feishu":
+
+            def docs():
+                yield from round_robin(feishu(t) for t in a.terms)
+
+            collect(k, docs())
             continue
         collect(
             k,

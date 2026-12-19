@@ -1,6 +1,7 @@
 *
 !/.gitignore
 !/SKILL.md
+!/COMMENTS.md
 !/README.md
 !/SETUP.md
 !/SECURITY.md
@@ -15,4 +16,7 @@
 !/docs/
 !/docs/dashboard*.png
 !/tests/
-!/tests/test_demo.py
+!/tests/test_*.py
+
+!/docs/sources.html
+!/docs/sources.gif

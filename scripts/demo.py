@@ -163,13 +163,80 @@ def build():
                 ],
             )
         )
+    cards[1]["reader"] = dict(
+        idea="写作时总想不起读过哪本书，读书卡上该多记什么？",
+        fit="挑三张旧卡，把当时记下的追问与后来写的提纲放在一起，检查哪一张真的派上了用场。",
+        title="我整理读书笔记的第一年",
+        count=2,
+    )
+    materials = []
+    for card in cards:
+        for item in card["evidence"] + card["old"]:
+            item["materialId"] = f"m{len(materials)}"
+            materials.append(
+                dict(
+                    id=item["materialId"],
+                    kind=item.get("kind", "知乎旧回答"),
+                    name=item.get("name") or item["title"],
+                )
+            )
+    for kind, name in [
+        ("Obsidian", "咖啡烘焙记录"),
+        ("文件", "短途旅行清单"),
+        ("flomo", "家庭摄影心得"),
+        ("飞书", "办公室搬迁计划"),
+    ]:
+        materials.append(dict(id=f"m{len(materials)}", kind=kind, name=name))
+    candidates = [dict(id=c["id"], title=c["title"], via=c["via"]) for c in cards]
+    for i, title in enumerate(
+        [
+            "如何开始学习园艺？",
+            "怎么拍出好看的日落？",
+            "如何改善居家照明？",
+            "如何学习游泳？",
+            "如何挑选通勤背包？",
+            "搬家前有哪些准备工作？",
+            "自制面包需要哪些工具？",
+            "城市骑行需要注意什么？",
+            "如何学习一门外语？",
+            "怎么让孩子爱上画画？",
+            "如何开始第一次露营？",
+            "手冲咖啡有哪些技巧？",
+            "如何欣赏古典音乐？",
+            "怎样整理手机相册？",
+            "雨天适合去哪里玩？",
+            "如何设计一张明信片？",
+            "怎样布置小书房？",
+        ],
+        5,
+    ):
+        candidates.append(dict(id=str(i), title=title, via=["示例问题"]))
     hits = Counter(x["kind"] for card in cards for x in card["evidence"])
     data = dict(
         demo=True,
+        discussion=dict(
+            status="ok",
+            posts=5,
+            checked=5,
+            seen=5,
+            comments=22,
+            days=7,
+            time="2026-05-08T16:00+08:00",
+            reason="",
+            rejected=[
+                dict(
+                    idea="换了纪要模板之后，全年项目延期率减少了多少？",
+                    reason="只有三次会议记录，没有全年项目排期和实际交付日期。",
+                    title="周会模板的第三次修改",
+                )
+            ],
+        ),
         cards=cards,
         time="2026-05-08T16:00+08:00",
         answers=12,
-        pool=21,
+        pool=len(candidates),
+        candidates=candidates,
+        materialPool=materials,
         hot=15,
         files=8,
         chats=16,
